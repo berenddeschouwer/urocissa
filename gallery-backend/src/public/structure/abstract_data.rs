@@ -1058,6 +1058,26 @@ impl AbstractData {
             *self = AbstractData::Image(ImageCombined { object, metadata });
         }
     }
+
+    pub fn import_metadata(&mut self) {
+        warn!("import_metadata()");
+        let exif_vec = self.exif_vec().cloned();
+        let object = match self {
+            AbstractData::Image(img) => &mut img.object,
+            AbstractData::Video(vid) => &mut vid.object,
+            _ => return,
+        };
+        warn!("import_metadata(): parsing exif");
+        if let Some(exif) = exif_vec {
+            object.description = exif.get("dc:description").cloned();
+            if let Some(tags) = exif.get("dc:subject") {
+                object.tags = tags.split(",")
+                                  .map(|s| s.trim())
+                                  .map(|s| s.to_string())
+                                  .collect::<HashSet<String>>();
+            }
+        }
+    }
 }
 
 impl From<ImageCombined> for AbstractData {

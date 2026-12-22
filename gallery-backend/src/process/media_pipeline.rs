@@ -39,10 +39,11 @@ pub enum ReindexOperation {
     VisualHashes,
     VideoCompression,
     ClearTags,
+    ImportMetadata,
 }
 
 impl ReindexOperation {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Exif,
         Self::Dimensions,
         Self::FileSize,
@@ -50,6 +51,7 @@ impl ReindexOperation {
         Self::VisualHashes,
         Self::VideoCompression,
         Self::ClearTags,
+        Self::ImportMetadata,
     ];
 
     pub const SAFE_DEFAULT: [Self; 5] = [
@@ -75,6 +77,7 @@ pub enum MediaStage {
     VideoCompression,
     #[cfg(test)]
     ClearTags,
+    ImportMetadata,
     Publish,
 }
 
@@ -95,6 +98,7 @@ impl MediaStage {
             Self::VideoCompression => "videoCompression",
             #[cfg(test)]
             Self::ClearTags => "clearTags",
+            Self::ImportMetadata => "importMetadata",
             Self::Publish => "publish",
         }
     }
@@ -250,6 +254,8 @@ pub fn apply_selected_outputs(
                 .exif_vec_mut()
                 .context("latest record has no EXIF map")?;
             *current_exif = next_exif;
+            // HACK to test
+            latest.import_metadata();
         }
         if plan.contains(ReindexOperation::Dimensions) {
             latest.set_width(candidate.width());
@@ -277,6 +283,10 @@ pub fn apply_selected_outputs(
 
     if plan.contains(ReindexOperation::ClearTags) {
         latest.tag_mut().clear();
+    }
+
+    if plan.contains(ReindexOperation::ImportMetadata) {
+        latest.import_metadata();
     }
     Ok(())
 }
