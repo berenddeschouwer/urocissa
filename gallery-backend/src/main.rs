@@ -124,18 +124,18 @@ fn main() {
             BATCH_COORDINATOR.execute_batch_detached(StartWatcherTask);
             start_expire_check_loop();
 
-            if let Some(console) = superconsole::SuperConsole::new() {
-                INDEX_RUNTIME.spawn(async move {
-                    if let Err(e) = tui_task(console, DASHBOARD.clone(), tui_events_rx)
-                        .await
-                        .map_err(|error| handle_error(error.context("TUI error.")))
-                    {
-                        panic!("TUI error: {e:?}");
-                    }
-                });
-            } else {
+            //let Some(console) = superconsole::SuperConsole::new() {
+            //    INDEX_RUNTIME.spawn(async move {
+            //        if let Err(e) = tui_task(console, DASHBOARD.clone(), tui_events_rx)
+            //            .await
+            //            .map_err(|error| handle_error(error.context("TUI error.")))
+            //        {
+            //            panic!("TUI error: {e:?}");
+            //        }
+            //    });
+            //} else {
                 warn!("Superconsole disabled (no TTY); logs remain on stderr");
-            }
+            //}
 
             if let Err(e) = tokio::signal::ctrl_c().await {
                 error!("Failed to listen for ctrl-c in worker: {}", e);

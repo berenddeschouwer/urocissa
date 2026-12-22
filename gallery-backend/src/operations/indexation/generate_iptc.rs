@@ -4,7 +4,7 @@ use regex::Regex;
 use std::{collections::BTreeMap, fs::File, path::Path, sync::LazyLock, io::{Read, Seek, SeekFrom}};
 use image::{ImageDecoder, ImageReader};
 use gamut_metadata::{ConflictPolicy, Metadata, MetadataBlock, MetadataExtractor};
-use gamut_iptc::{IptcReader, PhotoMetadata};
+use gamut_iptc::{IptcReader, PhotoMetadata, iim};
 use gamut_xmp::{WellKnownNs, XmpArray, XmpItem, XmpMeta, XmpProperty, XmpValue};
 use matroska::{Matroska, TagValue};
 use mp4box::parser::read_box_header;
@@ -48,26 +48,41 @@ fn format_xmp_value(val: &XmpValue) -> String {
 pub fn format_property(prop: &XmpProperty) -> String {
     let key = format!("{}:{}", short_prefix(&prop.namespace), prop.name);
     let value = format_xmp_value(&prop.value);
-    format!("{key}: {value}")
+    let a = format!("{key}: {value}");
+    warn!("a={}", a);
+    a
 }
-
 
 /// Extract iptc metadata for images. On any failure, returns the original
 /// map (possibly empty). Errors inside `read_iptc` carry detailed context.
 pub fn generate_iptc_for_image(abstract_data: &AbstractData) -> BTreeMap<String, String> {
+    warn!("generate_iptc_for_image_path()");
     generate_iptc_for_image_path(&abstract_data.imported_path())
 }
 
 pub fn generate_iptc_for_image_path(file_path: &Path) -> BTreeMap<String, String> {
-    read_iptc(file_path)
-        .unwrap_or_default()
-        .xmp
+    warn!("generate_iptc_for_image_path()");
+    let iptc = match read_iptc(file_path) {
+        Err(e) => {
+            warn!("Found error: {:#?}", e);
+            Metadata::default()
+        },
+        Ok(i)  => {
+            warn!("Got metadata: {:#?}", i);
+            i
+        },
+    };
+        //.unwrap_or_default()
+    iptc.xmp
         .unwrap_or_default()
         .properties
         .iter()
         .map(|prop|
+        {
+            format_property(prop);
             (format!("{}:{}", short_prefix(&prop.namespace), prop.name),
-             format_xmp_value(&prop.value)))
+             format_xmp_value(&prop.value))
+        })
         .collect()
 }
 
@@ -75,6 +90,7 @@ pub fn generate_iptc_for_image_path(file_path: &Path) -> BTreeMap<String, String
 fn read_iptc(file_path: &Path) -> Result<Metadata> {
     // Gamut doesn't have a .guessed_format(), which is why image::ImageReader is used
     // to find the xmp blob.
+    warn!("read_iptc({})", file_path.display());
     let reader = ImageReader::open(file_path)
         .context(format!("failed to open file {}", file_path.display()))?
         .with_guessed_format()
@@ -95,17 +111,39 @@ fn read_iptc(file_path: &Path) -> Result<Metadata> {
 
     let mut blocks = Vec::new();
     if let Some(xmp) = xmp_bytes.as_deref() {
+        warn!("we have some xmp data: size={}", xmp.len());
         blocks.push(MetadataBlock::Xmp(xmp));
     }
     if let Some(iptc_iim) = iptc_bytes.as_deref() {
-        blocks.push(MetadataBlock::IptcIim(iptc_iim));
+        warn!("we have some iim data: size={}", iptc_iim.len());
+        warn!("we have some iim data: vec={:#?}", iptc_iim);
+        // Image.Decoder sometimes returns extra data if IIM exists and is empty
+        // If that's true, look for IIM, 0x04 0x04 (start header), 0 (no records), 0 (4 bytes, length)
+        /*
+        ++     56,
+++     66,
+++     73,
+++     77,
+++     4,
+++     4,
+++     0,
+++     0,
+++     0,
+++     0,
+++     0,
+*/
+        if let Ok(parsed) = iim::IimBlock::parse(iptc_iim) {
+            blocks.push(MetadataBlock::IptcIim(iptc_iim));
+        }
     }
 
+    warn!("merging");
     let meta = MetadataExtractor::new()
         .policy(ConflictPolicy::XmpWins)
         .extract(&blocks)
         .context(format!("Failed to parse iptc metadata"))?;
 
+    warn!("meta={:#?}", meta);
     Ok(meta)
 }
 
