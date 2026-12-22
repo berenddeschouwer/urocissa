@@ -37,14 +37,37 @@ fn short_prefix(ns_uri: &str) -> &str {
     }
 }
 
-fn format_xmp_value(val: &XmpValue) -> String {
-    if let Some(s) = val.text() {
-        s.to_string()
-    } else {
-        "n/a".to_string()
+fn format_xmp_array(array: &XmpArray) -> String {
+    match array {
+        XmpArray::Alt(v) | XmpArray::Bag(v) | XmpArray::Seq(v) => {
+            v.iter()
+                .map(|x| match x {
+                    XmpItem { value: val, qualifiers } => {
+                        format_xmp_value(val)
+                    },
+                    _ => "".to_string(),
+                })
+                .filter(|x| !x.is_empty())
+                .collect::<Vec<String>>()
+                .join(",")
+        },
+        e => "".to_string(),
     }
 }
 
+fn format_xmp_value(val: &XmpValue) -> String {
+    match val {
+        XmpValue::Array(a) => {
+            format_xmp_array(a)
+        },
+        XmpValue::Simple(s) => {
+            s.to_string()
+        },
+        _ => "".to_string(),
+    }
+}
+
+// used for debugging
 pub fn format_property(prop: &XmpProperty) -> String {
     let key = format!("{}:{}", short_prefix(&prop.namespace), prop.name);
     let value = format_xmp_value(&prop.value);
@@ -83,6 +106,7 @@ pub fn generate_iptc_for_image_path(file_path: &Path) -> BTreeMap<String, String
             (format!("{}:{}", short_prefix(&prop.namespace), prop.name),
              format_xmp_value(&prop.value))
         })
+        .filter(|(_, x)| !x.is_empty())
         .collect()
 }
 

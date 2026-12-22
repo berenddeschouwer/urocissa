@@ -20,6 +20,14 @@ static ALLOWED_KEYS: LazyLock<HashSet<&'static str>> = LazyLock::new(|| {
         "DateTimeOriginal",
         "duration",
         "rotation",
+        "Copyright",
+        "Artist",
+        "GPSLatitude",
+        "GPSLongitude",
+        "dc:subject",
+        "dc:title",
+        "dc:description",
+        "dc:creator",
     ]
     .iter()
     .copied()
