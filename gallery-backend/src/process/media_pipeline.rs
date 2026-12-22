@@ -16,6 +16,9 @@ use crate::operations::indexation::generate_dynamic_image::decode_image;
 use crate::operations::indexation::generate_exif::{
     generate_exif_for_image, generate_exif_for_video,
 };
+use crate::operations::indexation::generate_iptc::{
+    generate_iptc_for_image, generate_iptc_for_video,
+};
 use crate::operations::indexation::generate_image_hash::{generate_phash, generate_thumbhash};
 use crate::operations::indexation::generate_thumbnail::{
     generate_thumbnail_for_image_to, generate_thumbnail_for_video_to,
@@ -359,7 +362,8 @@ fn run_image_pipeline(
         || plan.contains(ReindexOperation::Thumbnail)
         || plan.contains(ReindexOperation::VisualHashes);
     if plan.contains(ReindexOperation::Exif) || needs_visual_input {
-        let exif = generate_exif_for_image(candidate);
+        let mut exif = generate_exif_for_image(candidate);
+        exif.append(&mut generate_iptc_for_image(candidate));
         if let Some(current) = candidate.exif_vec_mut() {
             *current = exif;
         }
