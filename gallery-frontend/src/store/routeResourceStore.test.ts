@@ -29,6 +29,8 @@ function snapshot(id: string, timestamp: number): RouteResourceSnapshot {
       abstractData: {
         type: 'image',
         id,
+        title: null,
+        artist: null,
         width: 10,
         height: 10,
         ext: 'jpg',

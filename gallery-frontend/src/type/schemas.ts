@@ -47,6 +47,8 @@ const BaseObjectRaw = z.object({
 // 1. Image Schema
 const ImageSchemaRaw = BaseObjectRaw.extend({
   type: z.literal('image'),
+  title: z.string().nullable(),
+  artist: z.string().nullable(),
   width: z.number(),
   height: z.number(),
   ext: z.string(),
@@ -57,6 +59,8 @@ const ImageSchemaRaw = BaseObjectRaw.extend({
 }).transform((data) => ({
   type: 'image' as const,
   id: data.id,
+  title: data.title,
+  artist: data.artist,
   width: data.width,
   height: data.height,
   ext: data.ext,
@@ -79,6 +83,8 @@ const ImageSchemaRaw = BaseObjectRaw.extend({
 // 2. Video Schema
 const VideoSchemaRaw = BaseObjectRaw.extend({
   type: z.literal('video'),
+  title: z.string().nullable(),
+  artist: z.string().nullable(),
   width: z.number(),
   height: z.number(),
   ext: z.string(),
@@ -89,6 +95,8 @@ const VideoSchemaRaw = BaseObjectRaw.extend({
 }).transform((data) => ({
   type: 'video' as const,
   id: data.id,
+  title: data.title,
+  artist: data.artist,
   width: data.width,
   height: data.height,
   ext: data.ext,

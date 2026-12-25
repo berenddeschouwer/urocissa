@@ -27,6 +27,8 @@ function image(id: string, archived = false): EnrichedUnifiedData {
   return {
     type: 'image',
     id,
+    title: null,
+    artist: null,
     width: 10,
     height: 10,
     ext: 'jpg',
@@ -79,6 +81,8 @@ describe('route resource resolver', () => {
         abstractData: {
           type: 'image',
           id: id.value,
+          title: null,
+          artist: null,
           width: 10,
           height: 10,
           ext: 'jpg',

@@ -46,6 +46,9 @@
           :density="metadataItemDensity"
           :slim="metadataItemSlim"
         >
+          <ItemNamed :named="abstractData.title" />
+          <ItemArtist :artist="abstractData.artist" />
+          <v-divider></v-divider>
           <ItemSize :database="abstractData" />
           <ItemPath v-if="showMetadata" :database="abstractData" />
           <ItemDate :database="abstractData" />
