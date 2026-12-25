@@ -120,8 +120,10 @@ const tiles = computed<RenderTile[]>(() => {
     const file = isMedia ? abstractData.alias[0]?.file : undefined
     const base = file === undefined ? null : basename(file)
     const extension = base === null ? '' : extname(base)
-    const filenameLabel =
+    const filename =
       base === null || extension.length === 0 ? base : base.slice(0, -extension.length)
+    const title = abstractData?.title ?? null
+    const filenameLabel = title ?? filename
     const hasBorder = abstractData?.type === 'album'
     const selected = editModeOn && collectionStore.isSelected(index)
     const highlighted = highlightedIndex === index
