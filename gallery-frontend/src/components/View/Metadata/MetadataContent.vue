@@ -46,9 +46,10 @@
           :density="metadataItemDensity"
           :slim="metadataItemSlim"
         >
-          <ItemNamed :named="abstractData.title" />
-          <ItemArtist :artist="abstractData.artist" />
-          <v-divider></v-divider>
+          <ItemArtist
+            :artist="abstractData.artist"
+            :title="abstractData.title"
+          />
           <ItemSize :database="abstractData" />
           <ItemPath v-if="showMetadata" :database="abstractData" />
           <ItemDate :database="abstractData" />
@@ -113,7 +114,6 @@ import ItemTag from './ItemTag.vue'
 import ItemAlbum from './ItemAlbum.vue'
 import ItemTitle from './ItemTitle.vue'
 import ItemCount from './ItemCount.vue'
-import ItemNamed from './ItemNamed.vue'
 import ItemArtist from './ItemArtist.vue'
 import { serializeMetadataAsJson } from './metadataJson'
 import { provideMetadataItemLayout } from './useMetadataItemLayout'
