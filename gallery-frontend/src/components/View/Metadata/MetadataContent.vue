@@ -113,6 +113,8 @@ import ItemTag from './ItemTag.vue'
 import ItemAlbum from './ItemAlbum.vue'
 import ItemTitle from './ItemTitle.vue'
 import ItemCount from './ItemCount.vue'
+import ItemNamed from './ItemNamed.vue'
+import ItemArtist from './ItemArtist.vue'
 import { serializeMetadataAsJson } from './metadataJson'
 import { provideMetadataItemLayout } from './useMetadataItemLayout'
 

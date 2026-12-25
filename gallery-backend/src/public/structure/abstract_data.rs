@@ -1072,7 +1072,9 @@ impl AbstractData {
         warn!("import_metadata(): parsing exif");
         if let Some(exif) = exif_vec {
             object.description = exif.get("dc:description").cloned();
+            if object.description.is_some() { warn!("import_metadata(): {:?}", object.description); }
             object.title = exif.get("dc:title").cloned();
+            if object.title.is_some() { warn!("import_metadata(): {:?}", object.title); }
             if let Some(tags) = exif.get("dc:subject") {
                 object.tags = tags.split(",")
                                   .map(|s| s.trim())
