@@ -1078,6 +1078,11 @@ impl AbstractData {
                                   .map(|s| s.trim())
                                   .map(|s| s.to_string())
                                   .collect::<HashSet<String>>();
+            };
+            match self {
+                AbstractData::Image(img) => img.metadata.artist = exif.get("dc:creator").cloned(),
+                AbstractData::Video(vid) => vid.metadata.artist = exif.get("dc:creator").cloned(),
+                _ => return,
             }
         }
     }
