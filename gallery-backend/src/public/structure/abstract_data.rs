@@ -1037,6 +1037,7 @@ impl AbstractData {
                 thumbhash: vid.object.thumbhash.clone(),
                 cache_version: vid.object.cache_version,
                 description: vid.object.description.clone(),
+                title: vid.object.title.clone(),
                 tags: vid.object.tags.clone(),
                 is_favorite: vid.object.is_favorite,
                 is_archived: vid.object.is_archived,
@@ -1050,6 +1051,7 @@ impl AbstractData {
                 width: vid.metadata.width,
                 height: vid.metadata.height,
                 ext: vid.metadata.ext.clone(),
+                artist: vid.metadata.artist.clone(),
                 phash: None,
                 albums: vid.metadata.albums.clone(),
                 exif_vec: vid.metadata.exif_vec.clone(),
@@ -1070,6 +1072,7 @@ impl AbstractData {
         warn!("import_metadata(): parsing exif");
         if let Some(exif) = exif_vec {
             object.description = exif.get("dc:description").cloned();
+            object.title = exif.get("dc:title").cloned();
             if let Some(tags) = exif.get("dc:subject") {
                 object.tags = tags.split(",")
                                   .map(|s| s.trim())

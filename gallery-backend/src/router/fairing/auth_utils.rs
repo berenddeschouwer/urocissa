@@ -174,7 +174,7 @@ fn resolve_share_internal(
     let resolved_share = ResolvedShare::new(
         ArrayString::<64>::from(album_id)
             .map_err(|_| AppError::new(ErrorKind::Internal, "Failed to parse album_id"))?,
-        album.metadata.title,
+        album.object.title,
         share,
     );
     let claims = Claims::new_share(resolved_share);

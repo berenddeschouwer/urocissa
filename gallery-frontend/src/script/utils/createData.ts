@@ -17,7 +17,7 @@ export function enrichWithThumbhash<T extends UnifiedData>(
  */
 export function getFilename(data: UnifiedData): string {
   if (data.type === 'image' || data.type === 'video') {
-    return data.alias[0]?.file.split('/').pop() ?? ''
+    return data.title ?? data.alias[0]?.file.split('/').pop() ?? ''
   }
   return data.title ?? ''
 }

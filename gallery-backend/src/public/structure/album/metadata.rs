@@ -9,7 +9,6 @@ use super::share::Share;
 #[serde(rename_all = "camelCase")]
 pub struct AlbumMetadata {
     pub id: ArrayString<64>,
-    pub title: Option<String>,
     pub created_time: i64,
     pub start_time: Option<i64>,
     pub end_time: Option<i64>,

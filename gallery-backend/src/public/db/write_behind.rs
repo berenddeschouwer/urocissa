@@ -95,7 +95,7 @@ impl DirtyOperation {
                         .description
                         .as_ref()
                         .map_or(0, String::capacity)
-                    + album.metadata.title.as_ref().map_or(0, String::capacity)
+                    + album.object.title.as_ref().map_or(0, String::capacity)
                     + album
                         .object
                         .tags
