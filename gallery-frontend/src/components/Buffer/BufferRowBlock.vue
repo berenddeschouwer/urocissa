@@ -429,11 +429,15 @@ onBeforeUnmount(() => {
     >
       <ProcessingChip v-if="tile.pending" />
       <DurationChip v-if="tile.durationLabel !== null" :label="tile.durationLabel" />
-      <FilenameChip
-        v-if="tile.filenameLabel !== null"
-        :label="tile.filenameLabel"
-        :max-width="tile.chipMaxWidth"
-      />
+      <v-hover v-slot="{ props: hoverProps, isHovering }">
+        <FilenameChip
+          v-if="tile.filenameLabel !== null"
+          :label="tile.filenameLabel"
+          :max-width="tile.chipMaxWidth"
+          v-bind="hoverProps"
+          :style="{ opacity: isHovering ? '1' : '0.5' }"
+        />
+      </v-hover>
       <AlbumChip
         v-if="tile.albumLabel !== null"
         :label="tile.albumLabel"
