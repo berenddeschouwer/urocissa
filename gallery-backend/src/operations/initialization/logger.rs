@@ -151,7 +151,7 @@ pub fn initialize_logger() -> UnboundedReceiver<String> {
         // Only show INFO+ globally, WARN+ for Rocket
         .filter(None, log::LevelFilter::Info)
         // Note that rocket using tracing, and it prints its logs outside of env_logger
-        .filter(Some("rocket"), log::LevelFilter::Warn)
+        .filter(Some("rocket"), log::LevelFilter::Info)
         .init();
 
     rx
