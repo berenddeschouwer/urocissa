@@ -34,7 +34,7 @@ impl Album {
         let timestamp = Utc::now().timestamp_millis() as u128;
         Self {
             id,
-            title,
+            title: title,
             created_time: timestamp,
             cover: None,
             thumbhash: None,
@@ -60,6 +60,7 @@ impl Album {
             thumbhash: self.thumbhash,
             cache_version: 0,
             description: None,
+            title: self.title,
             tags: self.tag,
             is_favorite: false,
             is_archived: false,
@@ -71,7 +72,6 @@ impl Album {
         // Create AlbumMetadata
         let metadata = AlbumMetadata {
             id: self.id,
-            title: self.title,
             created_time: self.created_time as i64,
             start_time: self.start_time.map(|t| t as i64),
             end_time: self.end_time.map(|t| t as i64),

@@ -312,7 +312,7 @@ pub async fn set_album_title(
         WRITE_BEHIND.release_reservation(reservation);
         AppError::new(ErrorKind::NotFound, "album not found")
     })?;
-    album.metadata.title = data.title;
+    album.object.title = data.title;
     album.object.touch_update_at(changed_at);
     let album = album.clone();
     WRITE_BEHIND.enqueue_reserved(DirtyOperation::AlbumReplace(album), reservation);

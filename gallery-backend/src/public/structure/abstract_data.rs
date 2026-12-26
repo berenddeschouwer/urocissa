@@ -1037,6 +1037,7 @@ impl AbstractData {
                 thumbhash: vid.object.thumbhash.clone(),
                 cache_version: vid.object.cache_version,
                 description: vid.object.description.clone(),
+                title: vid.object.title.clone(),
                 tags: vid.object.tags.clone(),
                 is_favorite: vid.object.is_favorite,
                 is_archived: vid.object.is_archived,
@@ -1050,12 +1051,41 @@ impl AbstractData {
                 width: vid.metadata.width,
                 height: vid.metadata.height,
                 ext: vid.metadata.ext.clone(),
+                artist: vid.metadata.artist.clone(),
                 phash: None,
                 albums: vid.metadata.albums.clone(),
                 exif_vec: vid.metadata.exif_vec.clone(),
                 alias: vid.metadata.alias.clone(),
             };
             *self = AbstractData::Image(ImageCombined { object, metadata });
+        }
+    }
+
+    pub fn import_metadata(&mut self) {
+        warn!("import_metadata()");
+        let exif_vec = self.exif_vec().cloned();
+        let object = match self {
+            AbstractData::Image(img) => &mut img.object,
+            AbstractData::Video(vid) => &mut vid.object,
+            _ => return,
+        };
+        warn!("import_metadata(): parsing exif");
+        if let Some(exif) = exif_vec {
+            object.description = exif.get("dc:description").cloned();
+            if object.description.is_some() { warn!("import_metadata(): {:?}", object.description); }
+            object.title = exif.get("dc:title").cloned();
+            if object.title.is_some() { warn!("import_metadata(): {:?}", object.title); }
+            if let Some(tags) = exif.get("dc:subject") {
+                object.tags = tags.split(",")
+                                  .map(|s| s.trim())
+                                  .map(|s| s.to_string())
+                                  .collect::<HashSet<String>>();
+            };
+            match self {
+                AbstractData::Image(img) => img.metadata.artist = exif.get("dc:creator").cloned(),
+                AbstractData::Video(vid) => vid.metadata.artist = exif.get("dc:creator").cloned(),
+                _ => return,
+            }
         }
     }
 }

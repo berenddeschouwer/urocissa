@@ -71,6 +71,7 @@ pub struct ObjectSchema {
     #[serde(default)]
     pub cache_version: u32,
     pub description: Option<String>,
+    pub title: Option<String>,
     pub tags: HashSet<String>,
     pub is_favorite: bool,
     pub is_archived: bool,
@@ -91,6 +92,7 @@ impl ObjectSchema {
             thumbhash: None,
             cache_version: 0,
             description: None,
+            title: None,
             tags: HashSet::new(),
             is_favorite: false,
             is_archived: false,

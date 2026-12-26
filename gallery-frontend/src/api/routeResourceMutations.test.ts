@@ -19,6 +19,8 @@ function image(): EnrichedUnifiedData {
   return {
     type: 'image',
     id: ID,
+    title: null,
+    artist: null,
     width: 10,
     height: 10,
     ext: 'jpg',

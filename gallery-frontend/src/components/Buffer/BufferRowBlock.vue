@@ -120,8 +120,10 @@ const tiles = computed<RenderTile[]>(() => {
     const file = isMedia ? abstractData.alias[0]?.file : undefined
     const base = file === undefined ? null : basename(file)
     const extension = base === null ? '' : extname(base)
-    const filenameLabel =
+    const filename =
       base === null || extension.length === 0 ? base : base.slice(0, -extension.length)
+    const title = abstractData?.title ?? null
+    const filenameLabel = title ?? filename
     const hasBorder = abstractData?.type === 'album'
     const selected = editModeOn && collectionStore.isSelected(index)
     const highlighted = highlightedIndex === index
@@ -427,11 +429,15 @@ onBeforeUnmount(() => {
     >
       <ProcessingChip v-if="tile.pending" />
       <DurationChip v-if="tile.durationLabel !== null" :label="tile.durationLabel" />
-      <FilenameChip
-        v-if="tile.filenameLabel !== null"
-        :label="tile.filenameLabel"
-        :max-width="tile.chipMaxWidth"
-      />
+      <v-hover v-slot="{ props: hoverProps, isHovering }">
+        <FilenameChip
+          v-if="tile.filenameLabel !== null"
+          :label="tile.filenameLabel"
+          :max-width="tile.chipMaxWidth"
+          v-bind="hoverProps"
+          :style="{ opacity: isHovering ? '1' : '0.5' }"
+        />
+      </v-hover>
       <AlbumChip
         v-if="tile.albumLabel !== null"
         :label="tile.albumLabel"

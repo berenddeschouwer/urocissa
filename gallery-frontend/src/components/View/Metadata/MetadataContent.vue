@@ -46,6 +46,10 @@
           :density="metadataItemDensity"
           :slim="metadataItemSlim"
         >
+          <ItemArtist
+            :artist="abstractData.artist"
+            :title="abstractData.title"
+          />
           <ItemSize :database="abstractData" />
           <ItemPath v-if="showMetadata" :database="abstractData" />
           <ItemDate :database="abstractData" />
@@ -110,6 +114,7 @@ import ItemTag from './ItemTag.vue'
 import ItemAlbum from './ItemAlbum.vue'
 import ItemTitle from './ItemTitle.vue'
 import ItemCount from './ItemCount.vue'
+import ItemArtist from './ItemArtist.vue'
 import { serializeMetadataAsJson } from './metadataJson'
 import { provideMetadataItemLayout } from './useMetadataItemLayout'
 

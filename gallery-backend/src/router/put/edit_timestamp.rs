@@ -134,7 +134,7 @@ fn page(token: String, preview: &Preview, page: usize) -> AppResult<Json<Preview
 
 fn preview_filename<'a>(state: &'a TreeState, record: &'a CacheRecord) -> &'a str {
     if let Some(album) = state.albums.get(&record.id) {
-        return album.metadata.title.as_deref().unwrap_or("Untitled");
+        return album.object.title.as_deref().unwrap_or("Untitled");
     }
     // get-data keeps only the last alias. A portable database can have paths
     // written by a different OS, so accept either separator.

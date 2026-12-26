@@ -51,7 +51,7 @@ pub async fn get_albums(auth: GuardResult<GuardAuth>) -> AppResult<Json<Vec<Albu
             .into_iter()
             .map(|album| AlbumInfo {
                 album_id: album.object.id.to_string(),
-                album_name: album.metadata.title,
+                album_name: album.object.title,
                 share_list: album.metadata.share_list,
             })
             .collect();
