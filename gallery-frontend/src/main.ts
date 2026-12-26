@@ -21,6 +21,8 @@ import * as directives from 'vuetify/directives'
 import { useConstStore } from '@/store/constStore'
 import { setupMainAxiosInterceptor } from '@/axiosInterceptor'
 
+import { rosePineMain, /*rosePineMoon,*/ rosePineDawn } from '@/style/themeRosePine'
+
 setupMainAxiosInterceptor()
 
 // Create Vue application instance
@@ -44,6 +46,11 @@ const vuetify = createVuetify({
     }
   },
   theme: {
+    themes: {
+      dark: rosePineMain,
+      //rosePineMoon,
+      light: rosePineDawn,
+    },
     // 'light' | 'dark' | 'system'
     defaultTheme: constStore.theme === 'light' ? 'light' : 'dark'
   }
