@@ -127,6 +127,8 @@ pub fn initialize_logger() -> UnboundedReceiver<String> {
         // Only show INFO+ globally, WARN+ for Rocket
         .filter(None, log::LevelFilter::Info)
         .filter(Some("rocket"), log::LevelFilter::Warn)
+        // Allow the user to override
+        .parse_default_env()
         .init();
 
     rx
