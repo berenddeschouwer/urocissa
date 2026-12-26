@@ -1,7 +1,6 @@
 use crate::public::structure::abstract_data::AbstractData;
 use anyhow::{Context, Result, anyhow};
-use regex::Regex;
-use std::{collections::BTreeMap, fs::File, path::Path, sync::LazyLock, io::{Read, Seek, SeekFrom}};
+use std::{collections::BTreeMap, fs::File, path::Path, io::{Read, Seek, SeekFrom}};
 use image::{ImageDecoder, ImageReader};
 use gamut_metadata::{ConflictPolicy, Metadata, MetadataBlock, MetadataExtractor};
 use gamut_iptc::{IptcReader, PhotoMetadata, iim};
@@ -148,9 +147,6 @@ fn read_iptc(file_path: &Path) -> Result<Metadata> {
     warn!("meta={:#?}", meta);
     Ok(meta)
 }
-
-static RE_VIDEO_INFO: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(.*?)=(.*?)\n").expect("regex compilation failure"));
 
 /// Extract iptc metadata for images. On any failure, returns the original
 /// map (possibly empty).

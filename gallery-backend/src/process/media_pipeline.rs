@@ -442,10 +442,11 @@ fn run_video_pipeline(
         || plan.contains(ReindexOperation::Thumbnail)
         || plan.contains(ReindexOperation::VideoCompression);
     if needs_probe {
-        let exif = stage(
+        let mut exif = stage(
             MediaStage::MetadataProbe,
             generate_exif_for_video(candidate),
         )?;
+        exif.append(&mut generate_iptc_for_video(candidate));
         if let Some(current) = candidate.exif_vec_mut() {
             *current = exif;
         }
