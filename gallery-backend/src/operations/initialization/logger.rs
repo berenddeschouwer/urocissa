@@ -1,5 +1,5 @@
-use env_logger::{Builder, WriteStyle};
-use log::kv::Key;
+use env_logger::{fmt::Formatter, Builder, WriteStyle};
+use log::{kv::Key, Record};
 use superconsole::style::Stylize;
 
 use std::io::Write;
@@ -46,87 +46,112 @@ impl std::io::Write for TokioPipe {
     }
 }
 
+/// The default urocissa log formatter
+fn urocissa_default_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
+    |buf, record| {
+        crate::performance::record_log(record);
+        // Colorize timestamp in dark grey
+        let ts = buf.timestamp().to_string().dark_grey();
+
+        // Colorize level with default style (includes reset)
+        let level_style = buf.default_level_style(record.level());
+        let lvl = format!(
+            "{}{}{}",
+            level_style.render(),
+            record.level(),
+            level_style.render_reset()
+        );
+
+        // Colorize module target in dark grey
+        let tgt = record.target().dark_grey();
+
+        // Extract raw duration and format to 2 decimal places
+        let dur_raw = record
+            .key_values()
+            .get(Key::from("duration"))
+            .map(|v| {
+                let s = format!("{v}");
+                if let Some(idx) = s.find(|c: char| c.is_alphabetic()) {
+                    let (num, unit) = (&s[..idx], &s[idx..]);
+                    if let Ok(val) = num.parse::<f32>() {
+                        // Insert space between number and unit
+                        return format!("{val:.2} {unit}");
+                    }
+                }
+                s
+            })
+            .unwrap_or_default();
+
+        // Right-align or pad the duration field to width 10, then color it cyan
+        let dur = if dur_raw.is_empty() {
+            " ".repeat(10)
+        } else {
+            format!("{dur_raw:>10}").cyan().to_string()
+        };
+
+        // First, print the common prefix for all log entries
+        writeln!(buf, "{ts} {lvl} {tgt}")?;
+
+        // Convert log message to string
+        let message = format!("{}", record.args());
+
+        // Calculate the indent for subsequent lines (duration width 10 + 1 space)
+        let subsequent_indent = " ".repeat(11);
+
+        // Split the message into lines
+        let mut lines = message.lines();
+
+        // Handle the first line of the message, prefix with duration
+        if let Some(first_line) = lines.next() {
+            writeln!(buf, "{dur} {first_line}")?;
+        }
+
+        // Handle all subsequent lines, indenting them properly
+        for line in lines {
+            writeln!(buf, "{subsequent_indent}{line}")?;
+        }
+
+        Ok(())
+    }
+}
+
+/// A syslog friendly log formatter, from env_logger's examples
+fn syslog_friendly_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
+    |buf, record| {
+        writeln!(
+            buf,
+            "<{}>{}: {}",
+            match record.level() {
+                log::Level::Error => 3,
+                log::Level::Warn => 4,
+                log::Level::Info => 6,
+                log::Level::Debug => 7,
+                log::Level::Trace => 7,
+            },
+            record.target(),
+            record.args()
+        )
+    }
+}
+
 /// Initialize the logger and return a receiver for formatted log lines.
 pub fn initialize_logger() -> UnboundedReceiver<String> {
     // Create a channel and save the sender globally
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
     LOGGER_TX.set(tx).unwrap();
 
-    Builder::new()
-        // Always include ANSI codes so StyledContent can reset itself
-        .write_style(WriteStyle::Always)
-        .format(|buf, record| {
-            crate::performance::record_log(record);
-            // Colorize timestamp in dark grey
-            let ts = buf.timestamp().to_string().dark_grey();
-
-            // Colorize level with default style (includes reset)
-            let level_style = buf.default_level_style(record.level());
-            let lvl = format!(
-                "{}{}{}",
-                level_style.render(),
-                record.level(),
-                level_style.render_reset()
-            );
-
-            // Colorize module target in dark grey
-            let tgt = record.target().dark_grey();
-
-            // Extract raw duration and format to 2 decimal places
-            let dur_raw = record
-                .key_values()
-                .get(Key::from("duration"))
-                .map(|v| {
-                    let s = format!("{v}");
-                    if let Some(idx) = s.find(|c: char| c.is_alphabetic()) {
-                        let (num, unit) = (&s[..idx], &s[idx..]);
-                        if let Ok(val) = num.parse::<f32>() {
-                            // Insert space between number and unit
-                            return format!("{val:.2} {unit}");
-                        }
-                    }
-                    s
-                })
-                .unwrap_or_default();
-
-            // Right-align or pad the duration field to width 10, then color it cyan
-            let dur = if dur_raw.is_empty() {
-                " ".repeat(10)
-            } else {
-                format!("{dur_raw:>10}").cyan().to_string()
-            };
-
-            // First, print the common prefix for all log entries
-            writeln!(buf, "{ts} {lvl} {tgt}")?;
-
-            // Convert log message to string
-            let message = format!("{}", record.args());
-
-            // Calculate the indent for subsequent lines (duration width 10 + 1 space)
-            let subsequent_indent = " ".repeat(11);
-
-            // Split the message into lines
-            let mut lines = message.lines();
-
-            // Handle the first line of the message, prefix with duration
-            if let Some(first_line) = lines.next() {
-                writeln!(buf, "{dur} {first_line}")?;
-            }
-
-            // Handle all subsequent lines, indenting them properly
-            for line in lines {
-                writeln!(buf, "{subsequent_indent}{line}")?;
-            }
-
-            Ok(())
-        })
-        // Send formatted output through our custom pipe
+    let mut binding = Builder::new();
+    match std::env::var("RUST_LOG_STYLE") {
+        Ok(s) if s == "SYSTEMD" => binding.format(syslog_friendly_formatter()),
+        _ => binding.write_style(WriteStyle::Always).format(urocissa_default_formatter()),
+    }
         .target(env_logger::Target::Pipe(Box::new(TokioPipe(
             LOGGER_TX.get().unwrap().clone(),
         ))))
         // Only show INFO+ globally, WARN+ for Rocket
         .filter(None, log::LevelFilter::Info)
-        .filter(Some("rocket"), log::LevelFilter::Warn)
+        // Note that rocket using tracing, and it prints its logs outside of env_logger
+        .filter(Some("rocket"), log::LevelFilter::Info)
         .init();
 
     rx
