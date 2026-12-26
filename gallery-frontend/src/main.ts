@@ -21,7 +21,7 @@ import * as directives from 'vuetify/directives'
 import { useConstStore } from '@/store/constStore'
 import { setupMainAxiosInterceptor } from '@/axiosInterceptor'
 
-import { rosePineMain, rosePineMoon, rosePineDawn } from '@/style/themeRosePine'
+import { rosePineMain, /*rosePineMoon,*/ rosePineDawn } from '@/style/themeRosePine'
 
 setupMainAxiosInterceptor()
 
@@ -47,12 +47,12 @@ const vuetify = createVuetify({
   },
   theme: {
     themes: {
-      rosePineMain,
-      rosePineMoon,
-      rosePineDawn,
+      dark: rosePineMain,
+      //rosePineMoon,
+      light: rosePineDawn,
     },
     // 'light' | 'dark' | 'system'
-    defaultTheme: constStore.theme === 'light' ? 'rosePineDawn' : 'RosePineMain'
+    defaultTheme: constStore.theme === 'light' ? 'light' : 'dark'
   }
 })
 
