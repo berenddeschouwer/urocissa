@@ -49,90 +49,89 @@ impl std::io::Write for TokioPipe {
 /// The default urocissa log formatter
 fn urocissa_default_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
     |buf, record| {
-            crate::performance::record_log(record);
-            // Colorize timestamp in dark grey
-            let ts = buf.timestamp().to_string().dark_grey();
+        crate::performance::record_log(record);
+        // Colorize timestamp in dark grey
+        let ts = buf.timestamp().to_string().dark_grey();
 
-            // Colorize level with default style (includes reset)
-            let level_style = buf.default_level_style(record.level());
-            let lvl = format!(
-                "{}{}{}",
-                level_style.render(),
-                record.level(),
-                level_style.render_reset()
-            );
+        // Colorize level with default style (includes reset)
+        let level_style = buf.default_level_style(record.level());
+        let lvl = format!(
+            "{}{}{}",
+            level_style.render(),
+            record.level(),
+            level_style.render_reset()
+        );
 
-            // Colorize module target in dark grey
-            let tgt = record.target().dark_grey();
+        // Colorize module target in dark grey
+        let tgt = record.target().dark_grey();
 
-            // Extract raw duration and format to 2 decimal places
-            let dur_raw = record
-                .key_values()
-                .get(Key::from("duration"))
-                .map(|v| {
-                    let s = format!("{v}");
-                    if let Some(idx) = s.find(|c: char| c.is_alphabetic()) {
-                        let (num, unit) = (&s[..idx], &s[idx..]);
-                        if let Ok(val) = num.parse::<f32>() {
-                            // Insert space between number and unit
-                            return format!("{val:.2} {unit}");
-                        }
+        // Extract raw duration and format to 2 decimal places
+        let dur_raw = record
+            .key_values()
+            .get(Key::from("duration"))
+            .map(|v| {
+                let s = format!("{v}");
+                if let Some(idx) = s.find(|c: char| c.is_alphabetic()) {
+                    let (num, unit) = (&s[..idx], &s[idx..]);
+                    if let Ok(val) = num.parse::<f32>() {
+                        // Insert space between number and unit
+                        return format!("{val:.2} {unit}");
                     }
-                    s
-                })
-                .unwrap_or_default();
+                }
+                s
+            })
+            .unwrap_or_default();
 
-            // Right-align or pad the duration field to width 10, then color it cyan
-            let dur = if dur_raw.is_empty() {
-                " ".repeat(10)
-            } else {
-                format!("{dur_raw:>10}").cyan().to_string()
-            };
+        // Right-align or pad the duration field to width 10, then color it cyan
+        let dur = if dur_raw.is_empty() {
+            " ".repeat(10)
+        } else {
+            format!("{dur_raw:>10}").cyan().to_string()
+        };
 
-            // First, print the common prefix for all log entries
-            writeln!(buf, "{ts} {lvl} {tgt}")?;
+        // First, print the common prefix for all log entries
+        writeln!(buf, "{ts} {lvl} {tgt}")?;
 
-            // Convert log message to string
-            let message = format!("{}", record.args());
+        // Convert log message to string
+        let message = format!("{}", record.args());
 
-            // Calculate the indent for subsequent lines (duration width 10 + 1 space)
-            let subsequent_indent = " ".repeat(11);
+        // Calculate the indent for subsequent lines (duration width 10 + 1 space)
+        let subsequent_indent = " ".repeat(11);
 
-            // Split the message into lines
-            let mut lines = message.lines();
+        // Split the message into lines
+        let mut lines = message.lines();
 
-            // Handle the first line of the message, prefix with duration
-            if let Some(first_line) = lines.next() {
-                writeln!(buf, "{dur} {first_line}")?;
-            }
-
-            // Handle all subsequent lines, indenting them properly
-            for line in lines {
-                writeln!(buf, "{subsequent_indent}{line}")?;
-            }
-
-            Ok(())
+        // Handle the first line of the message, prefix with duration
+        if let Some(first_line) = lines.next() {
+            writeln!(buf, "{dur} {first_line}")?;
         }
 
+        // Handle all subsequent lines, indenting them properly
+        for line in lines {
+            writeln!(buf, "{subsequent_indent}{line}")?;
+        }
+
+        Ok(())
+    }
 }
 
 /// A syslog friendly log formatter, from env_logger's examples
 fn syslog_friendly_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
     |buf, record| {
-                writeln!(
-                    buf,
-                    "<{}>{}: {}",
-                    match record.level() {
-                        log::Level::Error => 3,
-                        log::Level::Warn => 4,
-                        log::Level::Info => 6,
-                        log::Level::Debug => 7,
-                        log::Level::Trace => 7,
-                    },
-                    record.target(),
-                    record.args()
-                )
-            }
+        writeln!(
+            buf,
+            "<{}>{}: {}",
+            match record.level() {
+                log::Level::Error => 3,
+                log::Level::Warn => 4,
+                log::Level::Info => 6,
+                log::Level::Debug => 7,
+                log::Level::Trace => 7,
+            },
+            record.target(),
+            record.args()
+        )
+    }
 }
 
 /// Initialize the logger and return a receiver for formatted log lines.
