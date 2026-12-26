@@ -1,7 +1,7 @@
 import 'vuetify/styles'
-import { createVuetify, type ThemeDefinition } from 'vuetify'
+import { type ThemeDefinition } from 'vuetify'
 
-const rosePineMain: ThemeDefinition = {
+export const rosePineMain: ThemeDefinition = {
   dark: true,
   colors: {
     // Surfaces & Neutrals
@@ -54,7 +54,7 @@ const rosePineMain: ThemeDefinition = {
   },
 }
 
-const rosePineMoon: ThemeDefinition = {
+export const rosePineMoon: ThemeDefinition = {
   dark: true,
   colors: {
     background: '#232136',       // Base
@@ -104,7 +104,7 @@ const rosePineMoon: ThemeDefinition = {
   },
 }
 
-const rosePineDawn: ThemeDefinition = {
+export const rosePineDawn: ThemeDefinition = {
   dark: false,
   colors: {
     background: '#faf4ed',       // Base
@@ -154,6 +154,7 @@ const rosePineDawn: ThemeDefinition = {
   },
 }
 
+/*
 export default createVuetify({
   theme: {
     defaultTheme: 'rosePineMain',
@@ -164,4 +165,4 @@ export default createVuetify({
     },
   },
 })
-
+*/
