@@ -3,6 +3,7 @@
   $body-font-family: string.unquote('"Open Sans", sans-serif'),
   $heading-font-family: string.unquote('"Montserrat", sans-serif')
 );
+// docs say, also use: $body-font-family: var(--font-sans)
 
 html {
   overflow-y: hidden;
