@@ -77,7 +77,6 @@ pub enum MediaStage {
     VideoCompression,
     #[cfg(test)]
     ClearTags,
-    ImportMetadata,
     Publish,
 }
 
@@ -98,7 +97,6 @@ impl MediaStage {
             Self::VideoCompression => "videoCompression",
             #[cfg(test)]
             Self::ClearTags => "clearTags",
-            Self::ImportMetadata => "importMetadata",
             Self::Publish => "publish",
         }
     }

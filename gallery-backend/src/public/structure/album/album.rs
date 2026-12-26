@@ -14,6 +14,7 @@ use crate::public::structure::object::{ObjectSchema, ObjectType};
 #[serde(rename_all = "camelCase")]
 pub struct Album {
     pub id: ArrayString<64>,
+    pub title: Option<String>,
     pub created_time: u128,
     pub start_time: Option<u128>,
     pub end_time: Option<u128>,
@@ -33,6 +34,7 @@ impl Album {
         let timestamp = Utc::now().timestamp_millis() as u128;
         Self {
             id,
+            title: title,
             created_time: timestamp,
             cover: None,
             thumbhash: None,
@@ -58,7 +60,7 @@ impl Album {
             thumbhash: self.thumbhash,
             cache_version: 0,
             description: None,
-            title: None,
+            title: self.title,
             tags: self.tag,
             is_favorite: false,
             is_archived: false,

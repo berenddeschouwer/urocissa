@@ -14,15 +14,6 @@ const XMP_UUID: [u8; 16] = [
     0x9c, 0x71, 0x99, 0x94, 0x91, 0xe3, 0xaf, 0xac,
 ];
 
-/// UNRESOLVED
-///
-///  metadata.rs wants serializable data
-///  Changing PhotoMetadata back to BTreeMap would fix that
-///  What exactly do prop.namespace and prop.name look like, printed?
-///  do we need format!("{}:{}", prop.namespace, prop.name);
-///
-/// From meta.xmp() (which holds both XMP and reconciled IPTC properties)
-
 fn short_prefix(ns_uri: &str) -> &str {
     match ns_uri {
         u if u == WellKnownNs::DublinCore.uri() => "dc",
@@ -42,16 +33,16 @@ fn format_xmp_array(array: &XmpArray) -> String {
         XmpArray::Alt(v) | XmpArray::Bag(v) | XmpArray::Seq(v) => {
             v.iter()
                 .map(|x| match x {
-                    XmpItem { value: val, qualifiers } => {
+                    XmpItem { value: val, qualifiers: _ } => {
                         format_xmp_value(val)
                     },
-                    _ => "".to_string(),
+                    //_ => "".to_string(),
                 })
                 .filter(|x| !x.is_empty())
                 .collect::<Vec<String>>()
                 .join(",")
         },
-        e => "".to_string(),
+        //_ => "".to_string(),
     }
 }
 
@@ -142,21 +133,8 @@ fn read_iptc(file_path: &Path) -> Result<Metadata> {
         warn!("we have some iim data: size={}", iptc_iim.len());
         warn!("we have some iim data: vec={:#?}", iptc_iim);
         // Image.Decoder sometimes returns extra data if IIM exists and is empty
-        // If that's true, look for IIM, 0x04 0x04 (start header), 0 (no records), 0 (4 bytes, length)
-        /*
-        ++     56,
-++     66,
-++     73,
-++     77,
-++     4,
-++     4,
-++     0,
-++     0,
-++     0,
-++     0,
-++     0,
-*/
-        if let Ok(parsed) = iim::IimBlock::parse(iptc_iim) {
+        // Use iim:IimBlock:parse() to check if it's valid.
+        if let Ok(_parsed) = iim::IimBlock::parse(iptc_iim) {
             blocks.push(MetadataBlock::IptcIim(iptc_iim));
         }
     }
