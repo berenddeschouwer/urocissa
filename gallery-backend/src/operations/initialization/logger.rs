@@ -1,5 +1,5 @@
-use env_logger::{Builder, WriteStyle};
-use log::kv::Key;
+use env_logger::{fmt::Formatter, Builder, WriteStyle};
+use log::{kv::Key, Record};
 use superconsole::style::Stylize;
 
 use std::io::Write;
@@ -46,16 +46,9 @@ impl std::io::Write for TokioPipe {
     }
 }
 
-/// Initialize the logger and return a receiver for formatted log lines.
-pub fn initialize_logger() -> UnboundedReceiver<String> {
-    // Create a channel and save the sender globally
-    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
-    LOGGER_TX.set(tx).unwrap();
-
-    Builder::new()
-        // Always include ANSI codes so StyledContent can reset itself
-        .write_style(WriteStyle::Always)
-        .format(|buf, record| {
+/// The default urocissa log formatter
+fn urocissa_default_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
+    |buf, record| {
             crate::performance::record_log(record);
             // Colorize timestamp in dark grey
             let ts = buf.timestamp().to_string().dark_grey();
@@ -119,13 +112,46 @@ pub fn initialize_logger() -> UnboundedReceiver<String> {
             }
 
             Ok(())
-        })
-        // Send formatted output through our custom pipe
+        }
+
+}
+
+/// A syslog friendly log formatter, from env_logger's examples
+fn syslog_friendly_formatter() -> impl Fn(&mut Formatter, &Record<'_>) -> std::io::Result<()> {
+    |buf, record| {
+                writeln!(
+                    buf,
+                    "<{}>{}: {}",
+                    match record.level() {
+                        log::Level::Error => 3,
+                        log::Level::Warn => 4,
+                        log::Level::Info => 6,
+                        log::Level::Debug => 7,
+                        log::Level::Trace => 7,
+                    },
+                    record.target(),
+                    record.args()
+                )
+            }
+}
+
+/// Initialize the logger and return a receiver for formatted log lines.
+pub fn initialize_logger() -> UnboundedReceiver<String> {
+    // Create a channel and save the sender globally
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    LOGGER_TX.set(tx).unwrap();
+
+    let mut binding = Builder::new();
+    match std::env::var("RUST_LOG_STYLE") {
+        Ok(s) if s == "SYSTEMD" => binding.format(syslog_friendly_formatter()),
+        _ => binding.write_style(WriteStyle::Always).format(urocissa_default_formatter()),
+    }
         .target(env_logger::Target::Pipe(Box::new(TokioPipe(
             LOGGER_TX.get().unwrap().clone(),
         ))))
         // Only show INFO+ globally, WARN+ for Rocket
         .filter(None, log::LevelFilter::Info)
+        // Note that rocket using tracing, and it prints its logs outside of env_logger
         .filter(Some("rocket"), log::LevelFilter::Warn)
         .init();
 
