@@ -1,0 +1,34 @@
+@use 'sass:string';
+@use 'vuetify/settings' with (
+  $body-font-family: string.unquote('"Open Sans", sans-serif'),
+  $heading-font-family: string.unquote('"Montserrat", sans-serif')
+);
+
+html {
+  overflow-y: hidden;
+}
+
+.v-card {
+  cursor: default !important;
+}
+.min-h-0 {
+  min-height: 0 !important;
+}
+.min-w-0 {
+  min-width: 0 !important;
+}
+
+// Full-height container for auth pages
+.fill-height {
+  min-height: 100vh;
+}
+
+// Theme-aware placeholder background for image thumbnails
+.bg-placeholder {
+  .v-theme--light & {
+    background-color: #EEEEEE;
+  }
+  .v-theme--dark & {
+    background-color: #616161;
+  }
+}
