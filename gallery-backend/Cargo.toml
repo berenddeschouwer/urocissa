@@ -59,7 +59,7 @@ regex-syntax = "0.8.11"
 reqwest = { version = "0.13.4", default-features = false, features = [
     "json",
     "blocking",
-    "native-tls",
+    "rustls",
     "http2",
     "charset",
 ] }
