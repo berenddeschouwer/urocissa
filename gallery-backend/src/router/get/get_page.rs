@@ -227,9 +227,9 @@ pub async fn setting() -> AppResult<FrontendResponse> {
     serve_file("index.html").await
 }
 
-#[get("/favicon.ico")]
-pub async fn favicon() -> AppResult<FrontendResponse> {
-    serve_file("favicon.ico").await
+#[get("/favicon/<path..>")]
+pub async fn favicon(path: PathBuf) -> AppResult<FrontendResponse> {
+    serve_file(&format!("favicon.{}", path.display())).await
 }
 
 #[get("/registerSW.js")]
