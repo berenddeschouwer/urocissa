@@ -1081,9 +1081,13 @@ impl AbstractData {
                                   .map(|s| s.to_string())
                                   .collect::<HashSet<String>>();
             };
+            let artist = exif.get("dc:creator")
+                             .or(exif.get("Artist"))
+                             .or(exif.get("Copyright"))
+                             .cloned();
             match self {
-                AbstractData::Image(img) => img.metadata.artist = exif.get("dc:creator").cloned(),
-                AbstractData::Video(vid) => vid.metadata.artist = exif.get("dc:creator").cloned(),
+                AbstractData::Image(img) => img.metadata.artist = artist,
+                AbstractData::Video(vid) => vid.metadata.artist = artist,
                 _ => return,
             }
         }
