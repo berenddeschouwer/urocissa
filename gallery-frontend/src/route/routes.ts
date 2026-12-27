@@ -115,7 +115,7 @@ router.afterEach((to) => {
   if (baseName != null && baseName !== '') {
     baseTitle = baseTitleMap[baseName] ?? baseName
   } else {
-    baseTitle = typeof to.name === 'string' ? to.name : 'Urocissa'
+    baseTitle = typeof to.name === 'string' ? to.name : 'Franquin'
   }
   const isView = typeof to.meta.isViewPage === 'boolean' ? to.meta.isViewPage : false
   const isRead = typeof to.meta.isReadPage === 'boolean' ? to.meta.isReadPage : false
@@ -140,7 +140,7 @@ router.afterEach((to) => {
 
   const pageTitle = suffix ? `${baseTitle} ${suffix}` : baseTitle
 
-  document.title = `${pageTitle} - Urocissa`
+  document.title = `${pageTitle} - Franquin`
 })
 
 // Complete the initial parent history chain before mounting the app. No route
