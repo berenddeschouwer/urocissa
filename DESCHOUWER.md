@@ -36,3 +36,22 @@ EOF
   #  Binary is at:
   #
   gallery-backend/target/aarch64-unknown-linux-gnu/release/urocissa
+
+
+To tell nextcloud to scan tags again:
+    sudo -u www-data php /var/www/nextcloud/occ files:scan --generate-metadata -- berend
+
+To check if the tags are in:
+    Tags (IPTC)
+        exiftool -a -G1 -s DSC_2042.JPG \
+            | grep -i keywords
+    Tags (XMP)
+        exiftool -a -G1 -s DSC_2042.JPG \
+            | grep -i keywords
+    location
+        exiftool -a -G1 -s DSC_2041.JPG \
+            | grep -iE "gps|location|city|country|latitude|longitude"
+
+To save (all) sidecar (.xmp) file data into JPG:
+    exiftool -overwrite_original -tagsfromfile %d%f.JPG.xmp -all:all -ext JPG .
+
