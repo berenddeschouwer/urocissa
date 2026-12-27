@@ -1071,6 +1071,7 @@ impl AbstractData {
         };
         warn!("import_metadata(): parsing exif");
         if let Some(exif) = exif_vec {
+            warn!("exif: {:#?}", exif);
             object.description = exif.get("dc:description").cloned();
             if object.description.is_some() { warn!("import_metadata(): {:?}", object.description); }
             object.title = exif.get("dc:title").cloned();
@@ -1084,6 +1085,7 @@ impl AbstractData {
             let artist = exif.get("dc:creator")
                              .or(exif.get("Artist"))
                              .or(exif.get("Copyright"))
+                             .or(None)
                              .cloned();
             match self {
                 AbstractData::Image(img) => img.metadata.artist = artist,

@@ -10,7 +10,7 @@
     <v-list-item-subtitle :class="metadataTextClass">
       <v-avatar>
         <!-- maybe mdi-camera / mdi-face / mdi-ghost / mdi-account -->
-        <v-icon>{{ props.artist ? 'mdi-face' : 'mdi-ghost' }}</v-icon>
+        <v-icon>{{ props.artist ? 'mdi-palette' : 'mdi-ghost' }}</v-icon>
       </v-avatar>
       {{ props.artist ?? '-' }}
     </v-list-item-subtitle>
