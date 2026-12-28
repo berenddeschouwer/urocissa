@@ -134,18 +134,20 @@ pub fn build_rocket_with_config(app_config: AppConfig) -> rocket::Rocket<rocket:
         .merge(("port", app_config.public.port))
         .merge(("limits", limits));
 
+    let base_url = app_config.public.base_url.clone();
+
     let base_app = rocket::custom(rocket_config)
         .manage(app_config)
         .attach(cache_control_fairing());
 
-    let app = mount_frontend(base_app);
+    let app = mount_frontend(&base_url, base_app);
 
-    app.mount("/", generate_get_routes())
-        .mount("/", generate_post_routes())
-        .mount("/", generate_put_routes())
-        .mount("/", generate_delete_routes())
-        .mount("/", generate_fairing_routes())
-        .mount("/", super::performance::generate_performance_routes())
+    app.mount(&base_url, generate_get_routes())
+        .mount(&base_url, generate_post_routes())
+        .mount(&base_url, generate_put_routes())
+        .mount(&base_url, generate_delete_routes())
+        .mount(&base_url, generate_fairing_routes())
+        .mount(&base_url, super::performance::generate_performance_routes())
 }
 
 #[cfg(test)]
@@ -185,12 +187,12 @@ mod test_build_rocket_with_config {
     }
 }
 
-fn mount_frontend(app: rocket::Rocket<rocket::Build>) -> rocket::Rocket<rocket::Build> {
+fn mount_frontend(base_url: &str, app: rocket::Rocket<rocket::Build>) -> rocket::Rocket<rocket::Build> {
     #[cfg(feature = "embed-frontend")]
     {
         use rocket::routes; // Import routes only here
         info!("Serving assets from embedded binary");
-        app.mount("/", routes![assets])
+        app.mount(base_url, routes![assets])
     }
 
     #[cfg(not(feature = "embed-frontend"))]
@@ -198,6 +200,6 @@ fn mount_frontend(app: rocket::Rocket<rocket::Build>) -> rocket::Rocket<rocket::
         // Development mode: Assume frontend dist folder is in sibling directory
         let asset_path = PathBuf::from("../gallery-frontend/dist/assets");
         info!("Serving assets from: {:?}", asset_path);
-        app.mount("/assets", FileServer::new(asset_path))
+        app.mount(&format!("{}/assets", base_url), FileServer::new(asset_path))
     }
 }
