@@ -12,7 +12,6 @@ export interface AppConfig {
   address: string
   port: number
   limits: Record<string, string>
-  baseUrl: string | null
 
   // App settings
   readOnlyMode: boolean

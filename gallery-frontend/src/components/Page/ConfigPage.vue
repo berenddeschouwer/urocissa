@@ -72,7 +72,6 @@ const localSettings = reactive<AppConfig>({
   discordHookUrl: '',
   syncPaths: [],
   address: '',
-  baseUrl: '/',
   port: 0,
   limits: {},
   writeBehind: {

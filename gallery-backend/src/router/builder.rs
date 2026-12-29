@@ -6,6 +6,7 @@ use super::post::generate_post_routes;
 use super::put::generate_put_routes;
 use crate::public::constant::storage::get_config_path;
 use crate::public::structure::config::AppConfig;
+use super::BASE_URL;
 
 use figment::{
     Figment,
@@ -134,20 +135,18 @@ pub fn build_rocket_with_config(app_config: AppConfig) -> rocket::Rocket<rocket:
         .merge(("port", app_config.public.port))
         .merge(("limits", limits));
 
-    let base_url = app_config.public.base_url.clone();
-
     let base_app = rocket::custom(rocket_config)
         .manage(app_config)
         .attach(cache_control_fairing());
 
-    let app = mount_frontend(&base_url, base_app);
+    let app = mount_frontend(base_app);
 
-    app.mount(&base_url, generate_get_routes())
-        .mount(&base_url, generate_post_routes())
-        .mount(&base_url, generate_put_routes())
-        .mount(&base_url, generate_delete_routes())
-        .mount(&base_url, generate_fairing_routes())
-        .mount(&base_url, super::performance::generate_performance_routes())
+    app.mount(&BASE_URL, generate_get_routes())
+        .mount(&BASE_URL, generate_post_routes())
+        .mount(&BASE_URL, generate_put_routes())
+        .mount(&BASE_URL, generate_delete_routes())
+        .mount(&BASE_URL, generate_fairing_routes())
+        .mount(&BASE_URL, super::performance::generate_performance_routes())
 }
 
 #[cfg(test)]
@@ -187,12 +186,12 @@ mod test_build_rocket_with_config {
     }
 }
 
-fn mount_frontend(base_url: &str, app: rocket::Rocket<rocket::Build>) -> rocket::Rocket<rocket::Build> {
+fn mount_frontend(app: rocket::Rocket<rocket::Build>) -> rocket::Rocket<rocket::Build> {
     #[cfg(feature = "embed-frontend")]
     {
         use rocket::routes; // Import routes only here
         info!("Serving assets from embedded binary");
-        app.mount(base_url, routes![assets])
+        app.mount(&BASE_URL.to_string(), routes![assets])
     }
 
     #[cfg(not(feature = "embed-frontend"))]
@@ -200,6 +199,6 @@ fn mount_frontend(base_url: &str, app: rocket::Rocket<rocket::Build>) -> rocket:
         // Development mode: Assume frontend dist folder is in sibling directory
         let asset_path = PathBuf::from("../gallery-frontend/dist/assets");
         info!("Serving assets from: {:?}", asset_path);
-        app.mount(&format!("{}/assets", base_url), FileServer::new(asset_path))
+        app.mount(&format!("{}/assets", &BASE_URL.to_string()), FileServer::new(asset_path))
     }
 }

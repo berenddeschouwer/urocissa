@@ -10,31 +10,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+use crate::router::INDEX_HTML;
 #[cfg(feature = "embed-frontend")]
 use crate::public::embedded::FrontendAssets;
 #[cfg(feature = "embed-frontend")]
 use rocket::http::ContentType;
 #[cfg(feature = "embed-frontend")]
 use std::borrow::Cow;
-
-pub static INDEX_HTML: LazyLock<String> = LazyLock::new(|| {
-    #[cfg(feature = "embed-frontend")]
-    {
-        if let Some(file) = FrontendAssets::get("index.html") {
-            return std::str::from_utf8(&file.data)
-                .expect("index.html is not valid UTF-8")
-                .to_string();
-        }
-    }
-
-    let prod_path = Path::new("index.html");
-    if prod_path.exists() {
-        fs::read_to_string(prod_path).expect("Unable to read index.html from current directory")
-    } else {
-        fs::read_to_string("../gallery-frontend/dist/index.html")
-            .expect("Unable to read index.html from dev path")
-    }
-});
 
 #[cfg(not(feature = "embed-frontend"))]
 fn resolve_path(filename: &str) -> PathBuf {

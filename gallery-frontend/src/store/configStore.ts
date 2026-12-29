@@ -24,9 +24,6 @@ export const useConfigStore = (isolationId: IsolationId) =>
     }),
     getters: {
       disableImg: (state) => state.config?.disableImg ?? false,
-      baseUrl: (state) => state.config?.baseUrl ??
-          // We may not have /get/config / AppConfig yet, so grab from <html>
-          document.documentElement.dataset.baseUrl ?? '/'
     },
     actions: {
       async fetchConfig() {

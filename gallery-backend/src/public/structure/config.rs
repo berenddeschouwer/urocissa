@@ -32,7 +32,6 @@ fn generate_secret_key() -> String {
 pub struct PublicConfig {
     pub address: String,
     pub port: u16,
-    pub base_url: String,
     pub limits: HashMap<String, String>,
     pub sync_paths: HashSet<PathBuf>,
     pub read_only_mode: bool,
@@ -111,7 +110,6 @@ impl Default for AppConfig {
             public: PublicConfig {
                 address: "0.0.0.0".to_string(),
                 port: 5673,
-                base_url: "/".to_string(),
                 limits,
                 sync_paths: HashSet::new(),
                 read_only_mode: false,
