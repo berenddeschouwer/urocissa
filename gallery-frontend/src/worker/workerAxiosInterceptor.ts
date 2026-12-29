@@ -1,6 +1,5 @@
 import { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { errorDisplay } from '@/script/utils/errorDisplay'
-//import { useConfigStore } from '@/store/configStore'
 
 export function setupWorkerAxiosInterceptor(
   axiosInstance: AxiosInstance,
@@ -8,10 +7,7 @@ export function setupWorkerAxiosInterceptor(
 ) {
   // Request Interceptor
   axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    //const configStore = useConfigStore('mainId')
-
-    config.baseURL = '/franquin/'
-    //const a = configStore.baseUrl
+    config.baseURL = import.meta.env.BASE_URL
 
     return config
   })

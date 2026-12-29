@@ -1,7 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { errorDisplay } from '@/script/utils/errorDisplay'
 import { useShareStore } from '@/store/shareStore'
-import { useConfigStore } from '@/store/configStore'
 import { useModalStore } from '@/store/modalStore'
 import { useMessageStore } from '@/store/messageStore'
 import { useRedirectionStore } from '@/store/redirectionStore'
@@ -155,9 +154,8 @@ export function setupMainAxiosInterceptor() {
   // Request Interceptor
   axios.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     const shareStore = useShareStore('mainId')
-    const configStore = useConfigStore('mainId')
 
-    config.baseURL = configStore.baseUrl ?? "/" // for Axios
+    config.baseURL = import.meta.env.BASE_URL
 
     // Only attach share headers if both IDs exist
     if (typeof shareStore.albumId === 'string' && typeof shareStore.shareId === 'string') {
