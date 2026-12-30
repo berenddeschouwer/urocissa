@@ -7,7 +7,19 @@ export function setupWorkerAxiosInterceptor(
 ) {
   // Request Interceptor
   axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    config.baseURL = import.meta.env.BASE_URL
+    //const old_url = config.url ?? "/"
+    //console.log("worker axios: Old url: ", old_url);
+    //const base_url = document.documentElement.dataset.baseUrl ?? ""
+    //config.url = base_url + old_url
+    //console.log(config.url)
+    const old_url = config.url
+    console.log("worker axios: Old url: ", old_url)
+    const base_url = document.documentElement.dataset.baseUrl ?? "/"
+    console.log("worker axios: base url: ", base_url)
+    const new_url = base_url + old_url
+    console.log("worker axios: new url: ", new_url)
+    config.url = new_url.replace("//", "/")
+    console.log("worker axios: final url: ", config.url)
 
     return config
   })

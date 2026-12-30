@@ -4,7 +4,8 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/urocissa/', // => import.meta.env.BASE_URL
+  base: '__BASE_URL__', // => import.meta.env.BASE_URL == "/__BASE_URL__"
+                        // => html src="/__BASE_URL__/"
   plugins: [
     vue(),
     VitePWA({
@@ -42,39 +43,39 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/json': {
+      '/__BASE_URL__/json': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/assets': {
+      '/__BASE_URL__/assets': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/put': {
+      '/__BASE_URL__/put': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/delete': {
+      '/__BASE_URL__/delete': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/edit_album': {
+      '/__BASE_URL__/edit_album': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/edit_sync_path': {
+      '/__BASE_URL__/edit_sync_path': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/edit_priority_list': {
+      '/__BASE_URL__/edit_priority_list': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/import_path': {
+      '/__BASE_URL__/import_path': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/upload': {
+      '/__BASE_URL__/upload': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true,
         bypass: (request) => {
@@ -86,23 +87,23 @@ export default defineConfig({
           }
         }
       },
-      '/create_album': {
+      '/__BASE_URL__/create_album': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/query': {
+      '/__BASE_URL__/query': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/get': {
+      '/__BASE_URL__/get': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/post': {
+      '/__BASE_URL__/post': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/object': {
+      '/__BASE_URL__/object': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       }

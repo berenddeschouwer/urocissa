@@ -146,6 +146,10 @@ If you want to change the default port or configure a password, refer to the [Co
 
    This will update and launch Urocissa.
 
+### Runtime configuration
+
+You can set the base URL (eg. /urocissa/) using UROCISSA_BASE="/urocissa/".
+
 ## Build from Source (Without Using Docker)
 
 If you prefer to build and install Urocissa from source, follow the relevant guide for your operating system:
