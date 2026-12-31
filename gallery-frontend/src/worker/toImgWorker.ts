@@ -9,14 +9,13 @@ import {
 import axiosRetry from 'axios-retry'
 import axios from 'axios'
 import { getThumbnailSrc } from '@utils/thumbnail'
-import { setupWorkerAxiosInterceptor } from './workerAxiosInterceptor'
+import { setupWorkerAxiosResponseInterceptor, setupWorkerAxiosRequestInterceptor } from './workerAxiosInterceptor'
 import { ThumbnailBlobCache } from './thumbnailBlobCache'
 import { resizeThumbnailBlob } from './thumbnailResize'
 
 const postToMainImg = bindActionDispatch(fromImgWorker, self.postMessage.bind(self))
 const controllerMap = new Map<number, AbortController>()
 const workerAxios = axios.create()
-//let baseUrl = undefined
 
 axiosRetry(workerAxios, {
   retries: 0,
@@ -28,7 +27,7 @@ axiosRetry(workerAxios, {
   }
 })
 
-setupWorkerAxiosInterceptor(workerAxios, postToMainImg.notification)
+setupWorkerAxiosResponseInterceptor(workerAxios, postToMainImg.notification)
 
 /**
  * In-memory cache of fetched image Blobs, keyed by hash and cache version.
@@ -153,8 +152,9 @@ const handler = createHandler<typeof toImgWorker>({
     }
   },
 
-  setBaseUrl(_event: SetBaseUrlPayload) {
-//    baseUrl = event.baseUrl
+  setBaseUrl(event: SetBaseUrlPayload) {
+    console.log("toImgWorker")
+    setupWorkerAxiosRequestInterceptor(workerAxios, event.baseUrl)
   },
 })
 

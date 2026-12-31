@@ -80,6 +80,10 @@ const routes: RouteRecordRaw[] = [
 // Create and Export the Router Instance
 // ======================================
 
+console.log(`routes.ts: import.meta.env.BASE_URL: ${import.meta.env.BASE_URL}`)
+const base_tag = document.querySelector('base')?.getAttribute('href')
+console.log(`routes.ts: base_tag: ${base_tag}`)
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes

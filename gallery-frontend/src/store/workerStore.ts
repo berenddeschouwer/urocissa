@@ -47,6 +47,7 @@ export const useWorkerStore = (isolationId: IsolationId) =>
             const postToDataWorker = bindActionDispatch(toImgWorker, (action) => {
               worker.postMessage(action)
             })
+	    postToDataWorker.setBaseUrl({baseUrl: document.documentElement.dataset.baseUrl ?? "/"})
             this.postToImgWorkerList.push(postToDataWorker)
           }
           this.imgWorker.forEach((worker) => {

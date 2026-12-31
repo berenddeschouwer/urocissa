@@ -17,7 +17,7 @@ import axios from 'axios'
 import { bindActionDispatch, createHandler } from 'typesafe-agent-events'
 import { fromDataWorker, toDataWorker } from './workerApi'
 import { z } from 'zod'
-import { setupWorkerAxiosInterceptor } from './workerAxiosInterceptor'
+import { setupWorkerAxiosResponseInterceptor, setupWorkerAxiosRequestInterceptor } from './workerAxiosInterceptor'
 import { clampRowDisplayRatios } from './thumbnailRatio'
 import { readJwtExpiration } from '@/script/utils/hashTokenExpiryRegistry'
 
@@ -28,12 +28,13 @@ const postToMainData = bindActionDispatch(fromDataWorker, self.postMessage.bind(
 const workerAxios = axios.create()
 let baseUrl = "/"
 
-setupWorkerAxiosInterceptor(workerAxios, postToMainData.notification)
+setupWorkerAxiosResponseInterceptor(workerAxios, postToMainData.notification)
 
 self.addEventListener('message', (e) => {
   const handler = createHandler<typeof toDataWorker>({
     setBaseUrl: (payload) => {
       baseUrl = payload.baseUrl
+      setupWorkerAxiosRequestInterceptor(workerAxios, baseUrl)
     },
     fetchData: async (payload) => {
       const { fetchMethod, batch, timestamp, timestampToken } = payload
@@ -146,7 +147,7 @@ async function fetchData(
     }
   }
 
-  const fetchUrl = `${baseUrl}get/get-data?timestamp=${timestamp}&start=${start}&end=${end}`
+  const fetchUrl = `/get/get-data?timestamp=${timestamp}&start=${start}&end=${end}`
 
   const response = await workerAxios.get(fetchUrl, {
     headers: {
@@ -228,7 +229,7 @@ async function fetchRow(
 
   if (row === undefined) {
     const response = await workerAxios.get<Row>(
-      `${baseUrl}get/get-rows?index=${index}&timestamp=${timestamp}&window_width=${Math.round(windowWidth)}`,
+      `/get/get-rows?index=${index}&timestamp=${timestamp}&window_width=${Math.round(windowWidth)}`,
       {
         headers: {
           Authorization: `Bearer ${timestampToken}`
