@@ -4,8 +4,9 @@ import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '__BASE_URL__', // => import.meta.env.BASE_URL == "/__BASE_URL__"
-                        // => html src="/__BASE_URL__/"
+//  base: '__BASE_URL__', // => import.meta.env.BASE_URL == ""
+                        // => html src="/"
+  base: './',
   plugins: [
     vue(),
     VitePWA({
@@ -36,46 +37,46 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        app: './index.html' // Entry point
+        app: 'index.html' // Entry point
       }
     },
     chunkSizeWarningLimit: 1000 // Increase warning limit to 1MB if warnings are acceptable
   },
   server: {
     proxy: {
-      '/__BASE_URL__/json': {
+      '/json': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/assets': {
+      '/assets': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/put': {
+      '/put': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/delete': {
+      '/delete': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/edit_album': {
+      '/edit_album': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/edit_sync_path': {
+      '/edit_sync_path': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/edit_priority_list': {
+      '/edit_priority_list': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/import_path': {
+      '/import_path': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/upload': {
+      '/upload': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true,
         bypass: (request) => {
@@ -87,23 +88,23 @@ export default defineConfig({
           }
         }
       },
-      '/__BASE_URL__/create_album': {
+      '/create_album': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/query': {
+      '/query': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/get': {
+      '/get': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/post': {
+      '/post': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       },
-      '/__BASE_URL__/object': {
+      '/object': {
         target: 'http://127.0.0.1:5673',
         changeOrigin: true
       }

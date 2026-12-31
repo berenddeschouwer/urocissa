@@ -163,8 +163,8 @@ export function setupMainAxiosInterceptor() {
     console.log("plain axios: base url: ", base_url)
     const new_url = base_url + old_url
     console.log("plain axios: new url: ", new_url)
-    config.url = new_url.replace("//", "/")
-    console.log("plain acios: final url: ", config.url)
+    config.url = "." + config.url //new_url.replace("//", "/")
+    console.log("plain axios: final url: ", config.url)
 
     // Only attach share headers if both IDs exist
     if (typeof shareStore.albumId === 'string' && typeof shareStore.shareId === 'string') {

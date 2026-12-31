@@ -21,18 +21,26 @@ import * as directives from 'vuetify/directives'
 import { useConstStore } from '@/store/constStore'
 import { setupMainAxiosInterceptor } from '@/axiosInterceptor'
 
+console.log("DEADBEEF: main")
+
 setupMainAxiosInterceptor()
 
 // Create Vue application instance
 const app = createApp(App)
 
+console.log("app")
+
 // Setup state management (Pinia) early so stores can be used outside components
 const pinia = createPinia()
 app.use(pinia)
 
+console.log("DEADBEEF: pinia")
+
 // Ensure const store is available and load theme preference before creating Vuetify
 const constStore = useConstStore('mainId')
 await constStore.loadTheme()
+
+console.log("DEADBEEF: constStore")
 
 // Configure Vuetify and set default theme (use Vuetify's built-in theme palettes)
 const vuetify = createVuetify({
@@ -49,8 +57,22 @@ const vuetify = createVuetify({
   }
 })
 
+console.log("DEADBEEF: vuetify")
+
 // Apply necessary plugins and mount the app
 app.use(router)
+
+console.log("DEADBEEF: router done")
+
 app.use(vuetify)
+
+console.log("DEADBEEF: app use vuetify")
+
 await prepareInitialNestedHistory()
+
+console.log("DEADBEEF: got history")
+
+app.config.errorHandler = (err) => console.error(err)
 app.mount('#app')
+
+console.log("DEADBEEF: mounted")
