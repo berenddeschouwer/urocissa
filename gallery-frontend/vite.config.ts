@@ -5,7 +5,7 @@ import vuetify from 'vite-plugin-vuetify'
 import { VitePWA } from 'vite-plugin-pwa'
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: '/urocissa/', // => import.meta.env.BASE_URL
+  base: './', // Make it relative, to obey index.html<base>
   plugins: [
     vue(),
     vuetify({
@@ -41,7 +41,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        app: './index.html' // Entry point
+        app: 'index.html' // Entry point
       }
     },
     chunkSizeWarningLimit: 1000 // Increase warning limit to 1MB if warnings are acceptable

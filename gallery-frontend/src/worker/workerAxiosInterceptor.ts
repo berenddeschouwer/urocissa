@@ -1,17 +1,10 @@
 import { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { errorDisplay } from '@/script/utils/errorDisplay'
 
-export function setupWorkerAxiosInterceptor(
+export function setupWorkerAxiosResponseInterceptor(
   axiosInstance: AxiosInstance,
-  notify: (payload: { text: string; color: 'error' }) => void
+  notify: (payload: { text: string; color: 'error' }) => void,
 ) {
-  // Request Interceptor
-  axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-    config.baseURL = import.meta.env.BASE_URL
-
-    return config
-  })
-
   // Response Interceptor
   axiosInstance.interceptors.response.use(
     (response) => response,
@@ -24,4 +17,20 @@ export function setupWorkerAxiosInterceptor(
       return Promise.reject(error)
     }
   )
+}
+
+export function setupWorkerAxiosRequestInterceptor(
+  axiosInstance: AxiosInstance,
+  base_url: String, // expect /, or /franquin/, or ...
+) {
+  // Request Interceptor
+  axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+    const old_url = config.url ?? "/"
+    const new_url = base_url + old_url
+    console.log("worker axios: new url: ", new_url)
+    config.url = new_url.replace("//", "/")
+    console.log("worker axios: final url: ", config.url)
+
+    return config
+  })
 }

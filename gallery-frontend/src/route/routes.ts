@@ -73,20 +73,28 @@ const routes: RouteRecordRaw[] = [
   ...archivedPageRoutes,
   ...trashedPageRoutes,
   ...albumsPageRoutes,
-  ...videosPageRoutes
+  ...videosPageRoutes,
 ]
 
 // ======================================
 // Create and Export the Router Instance
 // ======================================
 
+console.log(`routes.ts: import.meta.env.BASE_URL: ${import.meta.env.BASE_URL}`)
+const base_tag = document.querySelector('base')?.getAttribute('href')
+console.log(`routes.ts: base_tag: ${base_tag}`)
+const base_url = base_tag ?? "./"
+
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(base_url),
   routes
 })
 
+console.log(`routes.ts: created router`)
+
 // Update the browser tab title based on the current route
 router.afterEach((to) => {
+  console.log("DEADBEEF: router.afterEach");
   const baseName =
     typeof to.meta.baseName === 'string'
       ? to.meta.baseName
@@ -141,6 +149,15 @@ router.afterEach((to) => {
   const pageTitle = suffix ? `${baseTitle} ${suffix}` : baseTitle
 
   document.title = `${pageTitle} - Franquin`
+})
+
+router.beforeEach((to, from) => {
+  console.log(`DEADBEEF: router.beforeEach from ${from}`);
+  console.log({
+    browserPath: window.location.pathname,
+    routerFullPath: to.fullPath,
+    matchedRoutes: to.matched.map(r => r.path)
+  })
 })
 
 // Complete the initial parent history chain before mounting the app. No route

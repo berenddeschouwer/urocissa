@@ -3,12 +3,13 @@ import { fromImgWorker, toImgWorker } from '@/worker/workerApi'
 import {
   ProcessAbortPayload,
   ProcessImagePayload,
-  ProcessSmallImagePayload
+  ProcessSmallImagePayload,
+  SetBaseUrlPayload,
 } from '@/worker/workerApi'
 import axiosRetry from 'axios-retry'
 import axios from 'axios'
 import { getThumbnailSrc } from '@utils/thumbnail'
-import { setupWorkerAxiosInterceptor } from './workerAxiosInterceptor'
+import { setupWorkerAxiosResponseInterceptor, setupWorkerAxiosRequestInterceptor } from './workerAxiosInterceptor'
 import { ThumbnailBlobCache } from './thumbnailBlobCache'
 import { resizeThumbnailBlob } from './thumbnailResize'
 
@@ -26,7 +27,7 @@ axiosRetry(workerAxios, {
   }
 })
 
-setupWorkerAxiosInterceptor(workerAxios, postToMainImg.notification)
+setupWorkerAxiosResponseInterceptor(workerAxios, postToMainImg.notification)
 
 /**
  * In-memory cache of fetched image Blobs, keyed by hash and cache version.
@@ -149,7 +150,12 @@ const handler = createHandler<typeof toImgWorker>({
       controller.abort()
       controllerMap.delete(event.index)
     }
-  }
+  },
+
+  setBaseUrl(event: SetBaseUrlPayload) {
+    console.log("toImgWorker")
+    setupWorkerAxiosRequestInterceptor(workerAxios, event.baseUrl)
+  },
 })
 
 self.addEventListener('message', (e) => {

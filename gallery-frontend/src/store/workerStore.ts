@@ -31,6 +31,9 @@ export const useWorkerStore = (isolationId: IsolationId) =>
           this.postToDataWorker = bindActionDispatch(toDataWorker, (action) => {
             this.worker?.postMessage(action)
           })
+	  const base_tag = document.querySelector('base')?.getAttribute('href')
+	  const base_url = base_tag ?? ""
+	  this.postToDataWorker.setBaseUrl({baseUrl: base_url})
         } else {
           console.error('There is already a worker')
         }
@@ -46,6 +49,9 @@ export const useWorkerStore = (isolationId: IsolationId) =>
             const postToDataWorker = bindActionDispatch(toImgWorker, (action) => {
               worker.postMessage(action)
             })
+	    const base_tag = document.querySelector('base')?.getAttribute('href')
+	    const base_url = base_tag ?? ""
+	    postToDataWorker.setBaseUrl({baseUrl: base_url})
             this.postToImgWorkerList.push(postToDataWorker)
           }
           this.imgWorker.forEach((worker) => {

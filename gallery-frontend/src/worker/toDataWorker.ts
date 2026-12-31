@@ -17,7 +17,7 @@ import axios from 'axios'
 import { bindActionDispatch, createHandler } from 'typesafe-agent-events'
 import { fromDataWorker, toDataWorker } from './workerApi'
 import { z } from 'zod'
-import { setupWorkerAxiosInterceptor } from './workerAxiosInterceptor'
+import { setupWorkerAxiosResponseInterceptor, setupWorkerAxiosRequestInterceptor } from './workerAxiosInterceptor'
 import { clampRowDisplayRatios } from './thumbnailRatio'
 import { readJwtExpiration } from '@/script/utils/hashTokenExpiryRegistry'
 
@@ -26,11 +26,16 @@ const fetchedRowData = new Map<number, Row>()
 let lastLimitRatio = false
 const postToMainData = bindActionDispatch(fromDataWorker, self.postMessage.bind(self))
 const workerAxios = axios.create()
+let baseUrl = "/"
 
-setupWorkerAxiosInterceptor(workerAxios, postToMainData.notification)
+setupWorkerAxiosResponseInterceptor(workerAxios, postToMainData.notification)
 
 self.addEventListener('message', (e) => {
   const handler = createHandler<typeof toDataWorker>({
+    setBaseUrl: (payload) => {
+      baseUrl = payload.baseUrl
+      setupWorkerAxiosRequestInterceptor(workerAxios, baseUrl)
+    },
     fetchData: async (payload) => {
       const { fetchMethod, batch, timestamp, timestampToken } = payload
 

@@ -1,5 +1,6 @@
 use super::delete::generate_delete_routes;
 use super::fairing::cache_control_fairing::cache_control_fairing;
+use super::fairing::base_url_fairing::BaseUrl;
 use super::fairing::generate_fairing_routes;
 use super::get::generate_get_routes;
 use super::post::generate_post_routes;
@@ -137,7 +138,8 @@ pub fn build_rocket_with_config(app_config: AppConfig) -> rocket::Rocket<rocket:
 
     let base_app = rocket::custom(rocket_config)
         .manage(app_config)
-        .attach(cache_control_fairing());
+        .attach(cache_control_fairing())
+        .attach(BaseUrl::new(&BASE_URL));
 
     let app = mount_frontend(base_app);
 

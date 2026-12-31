@@ -155,7 +155,11 @@ export function setupMainAxiosInterceptor() {
   axios.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     const shareStore = useShareStore('mainId')
 
-    config.baseURL = import.meta.env.BASE_URL
+    // Most Vue gets are absolute.
+    // This is the page-axios, not the webworker-axios,
+    // so we can leverage index.html<base>, and just prepend '.'
+    config.url = "." + config.url //new_url.replace("//", "/")
+    console.log("plain axios: final url: ", config.url)
 
     // Only attach share headers if both IDs exist
     if (typeof shareStore.albumId === 'string' && typeof shareStore.shareId === 'string') {

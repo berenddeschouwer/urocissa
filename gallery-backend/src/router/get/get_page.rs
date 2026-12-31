@@ -8,7 +8,11 @@ use rocket::http::Status;
 use rocket::response::{Redirect, content};
 use std::path::{Path, PathBuf};
 
+<<<<<<< HEAD
 use crate::router::INDEX_HTML;
+=======
+use crate::router::{INDEX_HTML};
+>>>>>>> base_url
 #[cfg(feature = "embed-frontend")]
 use crate::public::embedded::FrontendAssets;
 #[cfg(feature = "embed-frontend")]
