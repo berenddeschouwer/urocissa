@@ -3,7 +3,8 @@ import { fromImgWorker, toImgWorker } from '@/worker/workerApi'
 import {
   ProcessAbortPayload,
   ProcessImagePayload,
-  ProcessSmallImagePayload
+  ProcessSmallImagePayload,
+  SetBaseUrlPayload,
 } from '@/worker/workerApi'
 import axiosRetry from 'axios-retry'
 import axios from 'axios'
@@ -15,6 +16,7 @@ import { resizeThumbnailBlob } from './thumbnailResize'
 const postToMainImg = bindActionDispatch(fromImgWorker, self.postMessage.bind(self))
 const controllerMap = new Map<number, AbortController>()
 const workerAxios = axios.create()
+//let baseUrl = undefined
 
 axiosRetry(workerAxios, {
   retries: 0,
@@ -149,7 +151,11 @@ const handler = createHandler<typeof toImgWorker>({
       controller.abort()
       controllerMap.delete(event.index)
     }
-  }
+  },
+
+  setBaseUrl(_event: SetBaseUrlPayload) {
+//    baseUrl = event.baseUrl
+  },
 })
 
 self.addEventListener('message', (e) => {

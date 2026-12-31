@@ -31,6 +31,7 @@ export const useWorkerStore = (isolationId: IsolationId) =>
           this.postToDataWorker = bindActionDispatch(toDataWorker, (action) => {
             this.worker?.postMessage(action)
           })
+	  this.postToDataWorker.setBaseUrl({baseUrl: document.documentElement.dataset.baseUrl ?? "/"})
         } else {
           console.error('There is already a worker')
         }

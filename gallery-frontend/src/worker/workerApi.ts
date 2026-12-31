@@ -11,6 +11,11 @@ import type { ThumbnailFitMode } from './thumbnailResize'
 
 // ================== Payload Types ==================
 
+// === Initialization ===
+export interface SetBaseUrlPayload {
+  baseUrl: string
+}
+
 // === To ImgWorker Payloads ===
 export interface ProcessSmallImagePayload {
   index: number
@@ -107,6 +112,7 @@ export interface EditTagsReturnPayload {
 // ================== Worker Action Creators ==================
 
 export const toImgWorker = createActionCreators({
+  setBaseUrl: (payload: SetBaseUrlPayload) => payload,
   processSmallImage: (payload: ProcessSmallImagePayload) => payload,
   processImage: (payload: ProcessImagePayload) => payload,
   processAbort: (payload: ProcessAbortPayload) => payload
@@ -120,6 +126,7 @@ export const fromImgWorker = createActionCreators({
 })
 
 export const toDataWorker = createActionCreators({
+  setBaseUrl: (payload: SetBaseUrlPayload) => payload,
   fetchData: (payload: FetchDataPayload) => payload,
   fetchRow: (payload: FetchRowPayload) => payload
 })
@@ -137,12 +144,14 @@ export const fromDataWorker = createActionCreators({
 // ================== Main Thread -> Worker ==================
 
 export interface PostToImgWorker {
+  setBaseUrl: (payload: SetBaseUrlPayload) => void
   processSmallImage: (payload: ProcessSmallImagePayload) => void
   processImage: (payload: ProcessImagePayload) => void
   processAbort: (payload: ProcessAbortPayload) => void
 }
 
 export interface PostToDataWorker {
+  setBaseUrl: (payload: SetBaseUrlPayload) => void
   fetchData: (payload: FetchDataPayload) => void
   fetchRow: (payload: FetchRowPayload) => void
 }

@@ -1,4 +1,5 @@
-import { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
+import { AxiosInstance, AxiosError } from 'axios'
+//import { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { errorDisplay } from '@/script/utils/errorDisplay'
 
 export function setupWorkerAxiosInterceptor(
@@ -6,23 +7,23 @@ export function setupWorkerAxiosInterceptor(
   notify: (payload: { text: string; color: 'error' }) => void
 ) {
   // Request Interceptor
-  axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  //axiosInstance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     //const old_url = config.url ?? "/"
     //console.log("worker axios: Old url: ", old_url);
     //const base_url = document.documentElement.dataset.baseUrl ?? ""
     //config.url = base_url + old_url
     //console.log(config.url)
-    const old_url = config.url
-    console.log("worker axios: Old url: ", old_url)
-    const base_url = document.documentElement.dataset.baseUrl ?? "/"
-    console.log("worker axios: base url: ", base_url)
-    const new_url = base_url + old_url
-    console.log("worker axios: new url: ", new_url)
-    config.url = new_url.replace("//", "/")
-    console.log("worker axios: final url: ", config.url)
+  //  const old_url = config.url
+  //  console.log("worker axios: Old url: ", old_url)
+  //  const base_url = document.documentElement.dataset.baseUrl ?? "/"
+  //  console.log("worker axios: base url: ", base_url)
+ //   const new_url = base_url + old_url
+  //  console.log("worker axios: new url: ", new_url)
+  //  config.url = new_url.replace("//", "/")
+  //  console.log("worker axios: final url: ", config.url)
 
-    return config
-  })
+    //return config
+  //})
 
   // Response Interceptor
   axiosInstance.interceptors.response.use(

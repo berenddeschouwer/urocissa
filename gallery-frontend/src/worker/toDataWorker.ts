@@ -26,11 +26,15 @@ const fetchedRowData = new Map<number, Row>()
 let lastLimitRatio = false
 const postToMainData = bindActionDispatch(fromDataWorker, self.postMessage.bind(self))
 const workerAxios = axios.create()
+let baseUrl = "/"
 
 setupWorkerAxiosInterceptor(workerAxios, postToMainData.notification)
 
 self.addEventListener('message', (e) => {
   const handler = createHandler<typeof toDataWorker>({
+    setBaseUrl: (payload) => {
+      baseUrl = payload.baseUrl
+    },
     fetchData: async (payload) => {
       const { fetchMethod, batch, timestamp, timestampToken } = payload
 
@@ -142,7 +146,7 @@ async function fetchData(
     }
   }
 
-  const fetchUrl = `/get/get-data?timestamp=${timestamp}&start=${start}&end=${end}`
+  const fetchUrl = `${baseUrl}get/get-data?timestamp=${timestamp}&start=${start}&end=${end}`
 
   const response = await workerAxios.get(fetchUrl, {
     headers: {
@@ -224,7 +228,7 @@ async function fetchRow(
 
   if (row === undefined) {
     const response = await workerAxios.get<Row>(
-      `/get/get-rows?index=${index}&timestamp=${timestamp}&window_width=${Math.round(windowWidth)}`,
+      `${baseUrl}get/get-rows?index=${index}&timestamp=${timestamp}&window_width=${Math.round(windowWidth)}`,
       {
         headers: {
           Authorization: `Bearer ${timestampToken}`
