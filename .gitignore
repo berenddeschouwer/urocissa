@@ -8,6 +8,7 @@ cleanup.sh
 # User-specific configuration files, added to .gitignore to avoid overwriting during collaboration
 gallery-backend/config.json
 gallery-backend/Rocket.toml
+gallery-backend/Cargo.lock
 gallery-frontend/config.ts
 .env
 
