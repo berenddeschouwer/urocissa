@@ -18,6 +18,9 @@ use std::sync::LazyLock;
 use std::path::Path;
 use std::fs;
 
+#[cfg(feature = "embed-frontend")]
+use crate::public::embedded::FrontendAssets;
+
 pub static BASE_URL: LazyLock<String> = LazyLock::new(|| {
     std::env::var("UROCISSA_BASE")
         .unwrap_or_else(|_| "/".to_string())

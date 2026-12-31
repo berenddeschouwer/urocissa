@@ -6,7 +6,9 @@ use crate::router::AppResult;
 use rocket::fs::NamedFile;
 use rocket::http::Status;
 use rocket::response::{Redirect, content};
-use std::path::{Path, PathBuf};
+#[cfg(not(feature = "embed-frontend"))]
+use std::path::Path;
+use std::path::PathBuf;
 
 use crate::router::INDEX_HTML;
 #[cfg(feature = "embed-frontend")]
